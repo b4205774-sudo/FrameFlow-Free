@@ -1,0 +1,5 @@
+const button=document.querySelector('#open'), status=document.querySelector('#status');
+button.onclick=async()=>{button.disabled=true;status.textContent='Открываю панель…';try{const [tab]=await chrome.tabs.query({active:true,currentWindow:true});await frameFlowLaunch(tab?.id);window.close();}catch(e){status.textContent='Не удалось открыть панель: '+(e?.message||String(e))+'\nПроверьте доступ расширения к youtube.com и обновите вкладку.';button.disabled=false;}};
+
+for(const [id,type,path] of [['downloads','open-download-settings','settings/downloads'],['shortcuts','open-shortcut-settings','extensions/shortcuts']]) document.getElementById(id).onclick=async e=>{e.preventDefault();try{const r=await chrome.runtime.sendMessage({type});if(!r?.ok)throw Error(r?.error||'Не удалось открыть настройки');}catch{status.textContent='Откройте вручную: chrome://'+path;}};
+chrome.commands.getAll().then(cs=>{const names={'open-panel':'Открыть панель','capture-current':'Сохранить кадр'};document.getElementById('keys').textContent=cs.filter(c=>names[c.name]).map(c=>names[c.name]+': '+(c.shortcut||'не назначено')).join(' · ');}).catch(()=>{});
