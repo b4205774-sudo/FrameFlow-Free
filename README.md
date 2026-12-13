@@ -4,8 +4,8 @@ Capture JPEG frames from a YouTube video at 10, 20, 30 or 60 second intervals. A
 
 ## Getting started
 
-1. Download the repository ZIP and extract it. Open chrome://extensions, enable Developer mode, choose Load unpacked and select the folder containing manifest.json.
-2. Open a regular YouTube video that you have permission to illustrate. Open the FrameFlow toolbar popup and launch the capture panel. The interface in version 1.3.0 is in Russian.
+1. [Install FrameFlow Free from the Chrome Web Store](https://chromewebstore.google.com/detail/hdpcdcbehfljldokjjaollfokiiiamne). For manual installation, extract FrameFlow-Free-1.3.1.zip from the GitHub release, open chrome://extensions, enable Developer mode, choose Load unpacked and select the folder containing manifest.json.
+2. Open a regular YouTube video that you have permission to illustrate. Open the FrameFlow toolbar popup and launch the capture panel. The interface in version 1.3.1 is in Russian.
 3. Choose a starting point and interval. Save the series automatically or review individual candidates. Find your JPEGs under YouTube Frames in your downloads. Insert the relevant images in your editor and add their timestamps.
 
 ## Privacy
