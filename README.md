@@ -7,6 +7,10 @@ Capture JPEG frames from a YouTube video at 10, 20, 30 or 60 second intervals. A
 2. Open a regular YouTube video that you have permission to illustrate. Open the FrameFlow toolbar popup and launch the capture panel. The Free interface is in Russian.
 3. Choose a starting point and interval. Save the series automatically or review individual candidates. Find your JPEGs under YouTube Frames in your downloads. Insert the relevant images in your editor and add their timestamps.
 
+## FrameFlow Pro
+
+FrameFlow Free captures frames at regular intervals. When you need a precisely chosen frame for an illustrated guide, report, or study note, FrameFlow Pro adds point capture at the paused video moment. [Compare Free and Pro](https://frameflow.axedesign.site/versions.html) and check the [official Pro purchase information](https://frameflow.axedesign.site/payment.html) for current purchasing and activation availability.
+
 ## Product links
 
 - [Official website](https://frameflow.axedesign.site/)
