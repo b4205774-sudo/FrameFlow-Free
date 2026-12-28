@@ -26,7 +26,24 @@ function panel(){
  ui.start.onclick=()=>start(ui);ui.stop.onclick=()=>{if(active){active.cancel=true;active.resolve?.(false);ui.status.textContent='Остановка…'}};ui.close.onclick=()=>{if(active){active.cancel=true;active.resolve?.(false)}host.style.display='none'};
 }
 function check(s){if(s.cancel)throw Error('Остановлено пользователем.');if(videoId()!==s.id||!s.video.isConnected)throw Error('Видео изменилось.');if(ad())throw Error('Началась реклама. Повторите после её окончания.');if(performance.now()>s.deadline)throw Error('Достигнут предел времени сеанса.');}
-async function seek(s,t){const v=s.video;check(s);v.pause();v.currentTime=t;const until=performance.now()+20000;while(performance.now()<until){check(s);if(!v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-t)<.35){await sleep(200);check(s);if(!v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-t)<.35)return;}await sleep(100)}throw Error('Не удалось загрузить кадр '+code(t));}
+async function seek(s,t){
+ const v=s.video;check(s);
+ // YouTube's end screen can keep the media element at the final timestamp after a direct seek.
+ const endedZero=t===0&&(v.ended||(Number.isFinite(v.duration)&&v.currentTime>=v.duration-.05));
+ v.pause();v.currentTime=t;const started=performance.now(),until=started+20000;let recovered=false;
+ while(performance.now()<until){
+  check(s);
+  if(!v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-t)<.35){await sleep(200);check(s);if(!v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-t)<.35)return;}
+  // Retry only the failed zero seek of an originally ended video, at most once.
+  if(endedZero&&!recovered&&performance.now()>=started+2000){
+   recovered=true;check(s);
+   try{await message({type:'seek-ended-zero',id:s.id});}catch{}
+   check(s);v.pause();
+  }
+  await sleep(100);
+ }
+ throw Error('Не удалось загрузить кадр '+code(t)+(endedZero?'. Нажмите «Повторить», остановите видео и запустите захват снова.':''));
+}
 function decide(s,ui,blob,seconds){return new Promise(resolve=>{const url=URL.createObjectURL(blob);ui.preview.src=url;ui.decision.hidden=false;let left=seconds,done=false,timer;const finish=value=>{if(done)return;done=true;clearInterval(timer);ui.decision.hidden=true;ui.preview.removeAttribute('src');URL.revokeObjectURL(url);ui.save.onclick=ui.skip.onclick=null;s.resolve=null;resolve(value)};s.resolve=finish;ui.save.onclick=()=>finish(true);ui.skip.onclick=()=>finish(false);ui.countdown.textContent=`Автопропуск через ${left} сек.`;timer=setInterval(()=>{left--;ui.countdown.textContent=`Автопропуск через ${left} сек.`;if(left<=0||s.cancel||videoId()!==s.id)finish(false)},1000);});}
 async function start(ui){
  if(active||singleBusy)return;const step=Number(ui.step.value),wait=Number(ui.wait.value),mode=ui.mode.value;const v=document.querySelector('#movie_player video.html5-main-video'),id=videoId();

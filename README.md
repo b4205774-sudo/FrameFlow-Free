@@ -16,6 +16,7 @@ FrameFlow Free captures frames at regular intervals. When you need a precisely c
 - [Official website](https://frameflow.axedesign.site/)
 - [Free and Pro comparison](https://frameflow.axedesign.site/versions.html)
 - [Release notes and downloads](https://github.com/b4205774-sudo/FrameFlow-Free/releases)
+- [Version history](CHANGELOG.md)
 - [Privacy policy](https://frameflow.axedesign.site/privacy.html)
 
 ## Privacy

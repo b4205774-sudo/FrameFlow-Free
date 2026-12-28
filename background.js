@@ -11,6 +11,25 @@ async function handle(m,sender){
   try{await chrome.tabs.create({url:scheme+'://'+path});}catch(e){if(scheme==='chrome')throw e;await chrome.tabs.create({url:'chrome://'+path});}return {ok:true};}
 
 
+ if(m.type==='seek-ended-zero'){
+  // Fixed-purpose command: seek the same ended YouTube video to its first frame.
+  const tab=sender.tab;
+  if(!tab?.id||typeof m.id!=='string'||!/^[A-Za-z0-9_-]{11}$/.test(m.id))throw Error('Недопустимая вкладка');
+  const url=new URL(tab.url||'https://invalid.invalid/');
+  if(url.origin!=='https://www.youtube.com'||url.pathname!=='/watch'||url.searchParams.get('v')!==m.id)throw Error('Видео изменилось.');
+  const [r]=await chrome.scripting.executeScript({target:{tabId:tab.id},world:'MAIN',args:[m.id],func:(id)=>{
+   const url=new URL(location.href);
+   if(url.origin!=='https://www.youtube.com'||url.pathname!=='/watch'||url.searchParams.get('v')!==id)return {requested:false};
+   if(document.querySelector('#movie_player.ad-showing, #movie_player.ad-interrupting'))return {requested:false};
+   const p=document.getElementById('movie_player'),v=document.querySelector('#movie_player video.html5-main-video');
+   if(!p||!v||typeof p.seekTo!=='function')return {requested:false};
+   const atEnd=v.ended||(Number.isFinite(v.duration)&&v.currentTime>=v.duration-.05);
+   const zeroPending=Math.abs(v.currentTime)<.35&&v.readyState<2;
+   if(!atEnd&&!zeroPending)return {requested:false};
+   try{p.seekTo(0,true);return {requested:true};}catch{return {requested:false};}
+  }});
+  return {ok:true,...r?.result};
+ }
  if(m.type==='quality'){
   if(!sender.tab?.id||!sender.tab.url?.startsWith('https://www.youtube.com/'))throw Error('Недопустимая вкладка');
   try{const [r]=await chrome.scripting.executeScript({target:{tabId:sender.tab.id},world:'MAIN',args:[m.quality],func:(quality)=>{
@@ -27,5 +46,5 @@ async function handle(m,sender){
  await chrome.downloads.cancel(id).catch(()=>{});throw Error('Сохранение не завершено. Отключите запрос места сохранения в настройках загрузок браузера.');
 
 }
-chrome.runtime.onMessage.addListener((m,s,r)=>{if(!['open-download-settings','open-shortcut-settings','shortcut-state','write-frame','quality'].includes(m.type))return;handle(m,s).then(r,e=>r({ok:false,error:e.message}));return true});
+chrome.runtime.onMessage.addListener((m,s,r)=>{if(!['open-download-settings','open-shortcut-settings','shortcut-state','write-frame','quality','seek-ended-zero'].includes(m.type))return;handle(m,s).then(r,e=>r({ok:false,error:e.message}));return true});
 chrome.commands.onCommand.addListener(async c=>{if(c==='open-panel'){const [t]=await chrome.tabs.query({active:true,currentWindow:true});if(t?.id)await frameFlowLaunch(t.id).catch(e=>console.warn('FrameFlow:',e.message))}});
